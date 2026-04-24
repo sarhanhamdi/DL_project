@@ -39,31 +39,45 @@ def main():
 	args = parse_args()
 	device = "cuda" if torch.cuda.is_available() else "cpu"
 
-	vocab = Vocabulary.load(args.vocab)
-	model = load_model(args.checkpoint, len(vocab)).to(device)
+	try:
+		print(f"[DEBUG] Loading vocab from {args.vocab}", flush=True)
+		vocab = Vocabulary.load(args.vocab)
+		print(f"[DEBUG] Vocab loaded: {len(vocab)} tokens", flush=True)
 
-	image = Image.open(args.image).convert("RGB")
-	image_tensor = get_val_transforms()(image)
+		print(f"[DEBUG] Loading model from {args.checkpoint}", flush=True)
+		model = load_model(args.checkpoint, len(vocab)).to(device)
+		print(f"[DEBUG] Model loaded, device: {device}", flush=True)
 
-	if args.use_beam_search:
-		caption, _ = beam_search_decode(
-			model=model,
-			image=image_tensor,
-			vocab=vocab,
-			beam_size=args.beam_size,
-			max_len=args.max_len,
-			device=device,
-		)
-	else:
-		caption, _ = greedy_decode(
-			model=model,
-			image=image_tensor,
-			vocab=vocab,
-			max_len=args.max_len,
-			device=device,
-		)
+		print(f"[DEBUG] Loading image from {args.image}", flush=True)
+		image = Image.open(args.image).convert("RGB")
+		image_tensor = get_val_transforms()(image)
+		print(f"[DEBUG] Image loaded, tensor shape: {image_tensor.shape}", flush=True)
 
-	print(caption)
+		print(f"[DEBUG] Running inference with beam_search={args.use_beam_search}", flush=True)
+		if args.use_beam_search:
+			caption, _ = beam_search_decode(
+				model=model,
+				image=image_tensor,
+				vocab=vocab,
+				beam_size=args.beam_size,
+				max_len=args.max_len,
+				device=device,
+			)
+		else:
+			caption, _ = greedy_decode(
+				model=model,
+				image=image_tensor,
+				vocab=vocab,
+				max_len=args.max_len,
+				device=device,
+			)
+
+		print(f"[DEBUG] Caption generated: '{caption}'", flush=True)
+		print(caption)
+	except Exception as e:
+		import traceback
+		print(f"[ERROR] {type(e).__name__}: {e}", flush=True)
+		traceback.print_exc()
 
 
 if __name__ == "__main__":
