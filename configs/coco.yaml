@@ -1,0 +1,5 @@
+dataset: coco
+train_images_dir: data/coco/train2014
+train_annotations_path: data/coco/annotations/captions_train2014.json
+val_images_dir: data/coco/val2014
+val_annotations_path: data/coco/annotations/captions_val2014.json

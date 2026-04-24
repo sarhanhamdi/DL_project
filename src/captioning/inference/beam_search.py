@@ -1,8 +1,14 @@
 import torch
 
 
+def _resolve_device(model, device):
+    if device is not None:
+        return torch.device(device)
+    return next(model.parameters()).device
+
+
 @torch.no_grad()
-def beam_search_decode(model, image, vocab, beam_size=3, max_len=20, device="cuda"):
+def beam_search_decode(model, image, vocab, beam_size=3, max_len=20, device=None):
     """
     Generate a caption using beam search.
 
@@ -19,6 +25,7 @@ def beam_search_decode(model, image, vocab, beam_size=3, max_len=20, device="cud
         best_token_ids: list of token ids
     """
     model.eval()
+    device = _resolve_device(model, device)
     image = image.unsqueeze(0).to(device)
 
     features = model.encoder(image)

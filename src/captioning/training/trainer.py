@@ -15,10 +15,16 @@ class Trainer:
         self.model.train()
         total_loss = 0.0
         num_batches = len(train_loader)
+        valid_batches = 0
+        skipped_batches = 0
 
         print(f"[train] Starting epoch with {num_batches} batches")
 
         for batch_idx, (images, captions) in enumerate(train_loader, start=1):
+            if images is None or captions is None:
+                skipped_batches += 1
+                continue
+
             images = images.to(self.device)
             captions = captions.to(self.device)
 
@@ -32,13 +38,21 @@ class Trainer:
             self.optimizer.step()
 
             total_loss += loss.item()
+            valid_batches += 1
 
             if batch_idx % print_every == 0 or batch_idx == 1 or batch_idx == num_batches:
-                avg_loss = total_loss / batch_idx
+                denom = max(valid_batches, 1)
+                avg_loss = total_loss / denom
                 pct = 100.0 * batch_idx / num_batches
                 print(
                     f"[train] Batch {batch_idx}/{num_batches} "
                     f"({pct:.1f}%) - loss: {loss.item():.4f} - avg loss: {avg_loss:.4f}"
                 )
 
-        return total_loss / num_batches
+        if skipped_batches > 0:
+            print(f"[train] Skipped {skipped_batches} empty/corrupted batch(es)")
+
+        if valid_batches == 0:
+            raise RuntimeError("No valid training batches were produced. Check dataset quality and paths.")
+
+        return total_loss / valid_batches

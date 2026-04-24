@@ -4,8 +4,14 @@ import torch
 from PIL import Image
 
 
+def _resolve_device(model, device):
+    if device is not None:
+        return torch.device(device)
+    return next(model.parameters()).device
+
+
 @torch.no_grad()
-def visualize_attention(model, image, vocab, device="cuda", figsize=(10, 10)):
+def visualize_attention(model, image, vocab, device=None, figsize=(10, 10)):
     """
     Generate a caption and visualize attention weights over the image.
 
@@ -20,6 +26,7 @@ def visualize_attention(model, image, vocab, device="cuda", figsize=(10, 10)):
         caption_text: generated caption
     """
     model.eval()
+    device = _resolve_device(model, device)
 
     # If input is a PIL image, convert it to tensor using the model's encoder
     if isinstance(image, Image.Image):

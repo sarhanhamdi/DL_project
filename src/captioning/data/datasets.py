@@ -18,6 +18,7 @@ class CaptionDataset(Dataset):
         self.dataframe = dataframe.reset_index(drop=True)
         self.vocab = vocab
         self.transform = transform
+        self.bad_sample_count = 0
 
     def __len__(self):
         return len(self.dataframe)
@@ -28,11 +29,16 @@ class CaptionDataset(Dataset):
         image_path = Path(row["image_path"])
         caption = row["caption"]
 
-        image = Image.open(image_path).convert("RGB")
-        if self.transform is not None:
-            image = self.transform(image)
+        try:
+            image = Image.open(image_path).convert("RGB")
+            if self.transform is not None:
+                image = self.transform(image)
 
-        caption_ids = self.vocab.numericalize(caption)
-        caption_ids = torch.tensor(caption_ids, dtype=torch.long)
-
-        return image, caption_ids
+            caption_ids = self.vocab.numericalize(caption)
+            caption_ids = torch.tensor(caption_ids, dtype=torch.long)
+            return image, caption_ids
+        except Exception as exc:
+            # Return None so collate_fn can drop broken samples instead of stopping training.
+            self.bad_sample_count += 1
+            print(f"[dataset] Skipping bad sample: {image_path} ({exc})")
+            return None

@@ -1,0 +1,16 @@
+seed: 42
+freq_threshold: 5
+image_size: 224
+embed_dim: 256
+hidden_dim: 512
+attention_dim: 512
+dropout: 0.5
+batch_size: 8
+lr: 0.0001
+num_epochs: 10
+beam_size: 3
+max_len: 20
+
+paths:
+	checkpoints_dir: checkpoints
+	processed_dir: data/processed

@@ -1,7 +1,7 @@
 import torch
 
 
-from download.src.captioning.models.captioner import CaptioningModel
+from captioning.models.captioner import CaptioningModel
 
 def test_captioner_forward_shape():
     vocab_size = 100

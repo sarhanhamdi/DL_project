@@ -1,8 +1,14 @@
 import torch
 
 
+def _resolve_device(model, device):
+    if device is not None:
+        return torch.device(device)
+    return next(model.parameters()).device
+
+
 @torch.no_grad()
-def greedy_decode(model, image, vocab, max_len=20, device="cuda"):
+def greedy_decode(model, image, vocab, max_len=20, device=None):
     """
     Generate one caption with greedy decoding.
 
@@ -18,6 +24,7 @@ def greedy_decode(model, image, vocab, max_len=20, device="cuda"):
         token_ids: list of generated token ids
     """
     model.eval()
+    device = _resolve_device(model, device)
     image = image.unsqueeze(0).to(device)
 
     features = model.encoder(image)

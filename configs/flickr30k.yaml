@@ -1,0 +1,5 @@
+dataset: flickr30k
+train_images_dir: data/flickr30k/images
+train_annotations_path: data/flickr30k/annotations/train.json
+val_images_dir: data/flickr30k/images
+val_annotations_path: data/flickr30k/annotations/val.json

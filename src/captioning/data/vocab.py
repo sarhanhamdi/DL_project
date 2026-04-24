@@ -1,4 +1,5 @@
 from collections import Counter
+import json
 
 
 class Vocabulary:
@@ -90,3 +91,24 @@ class Vocabulary:
                 break
             words.append(token)
         return " ".join(words)
+
+    def to_dict(self):
+        return {
+            "freq_threshold": self.freq_threshold,
+            "itos": self.itos,
+            "stoi": self.stoi,
+        }
+
+    def save(self, path):
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(self.to_dict(), f, ensure_ascii=False, indent=2)
+
+    @classmethod
+    def load(cls, path):
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+
+        vocab = cls(freq_threshold=data.get("freq_threshold", 5))
+        vocab.itos = {int(key): value for key, value in data["itos"].items()}
+        vocab.stoi = data["stoi"]
+        return vocab

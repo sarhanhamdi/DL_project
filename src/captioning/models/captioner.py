@@ -1,8 +1,8 @@
 import torch
 import torch.nn as nn
 
-from download.src.captioning.models.encoder import EncoderCNN
-from download.src.captioning.models.decoder import DecoderRNN
+from captioning.models.encoder import EncoderCNN
+from captioning.models.decoder import DecoderRNN
 
 
 class CaptioningModel(nn.Module):
@@ -12,6 +12,10 @@ class CaptioningModel(nn.Module):
 
     def __init__(self, vocab_size, embed_dim=256, hidden_dim=512, dropout=0.5):
         super().__init__()
+        self.embed_dim = embed_dim
+        self.hidden_dim = hidden_dim
+        self.vocab_size = vocab_size
+
         self.encoder = EncoderCNN(embed_dim=embed_dim)
         self.decoder = DecoderRNN(
             embed_dim=embed_dim,

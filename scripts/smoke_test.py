@@ -1,10 +1,10 @@
 import torch
 
-from download.src.captioning.data.coco import load_coco_captions
-from download.src.captioning.data.datasets import CaptionDataset
-from download.src.captioning.data.transforms import get_train_transforms
-from download.src.captioning.data.vocab import Vocabulary
-from download.src.captioning.models.captioner import CaptioningModel
+from captioning.data.coco import load_coco_captions
+from captioning.data.datasets import CaptionDataset
+from captioning.data.transforms import get_train_transforms
+from captioning.data.vocab import Vocabulary
+from captioning.models.captioner import CaptioningModel
 from torch.utils.data import DataLoader
 from torch.nn.utils.rnn import pad_sequence
 
